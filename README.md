@@ -76,7 +76,7 @@ The package owns one file, and it is StartOS-side state rather than upstream con
 
 | Model        | File                      | Seeded                    | Rewritten                                                                                |
 | ------------ | ------------------------- | ------------------------- | ---------------------------------------------------------------------------------------- |
-| `store.json` | `main:startos/store.json` | By **Set Admin Password** | By that action on rotation, by **Configure SMTP**, and by the server file storage toggle |
+| `store.json` | `main:startos/store.json` | By the first action run   | By **Set Admin Password**, **Configure SMTP**, and the server file storage toggle       |
 
 It holds the username `admin`, the password **Set Admin Password** last generated, the SMTP selection **Configure SMTP** last saved, and whether server file storage is on. Init never mints a credential of its own — the action is the only source.
 

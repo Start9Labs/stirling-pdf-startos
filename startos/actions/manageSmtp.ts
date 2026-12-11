@@ -1,9 +1,14 @@
 import { smtpPrefill } from '@start9labs/start-sdk'
-import { storeJson } from '../fileModels/store.json'
+import { saveSmtp, storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 
 const { InputSpec } = sdk
+
+// Optional action text fields reject empty strings.
+function optionalText(value: string | null | undefined) {
+  return value || null
+}
 
 const inputSpec = InputSpec.of({
   smtp: sdk.inputSpecConstants.smtpInputSpec,
@@ -25,9 +30,16 @@ export const manageSmtp = sdk.Action.withInput(
 
   inputSpec,
 
-  async () => ({
-    smtp: smtpPrefill(await storeJson.read((s) => s.smtp).once()),
-  }),
+  async () => {
+    const smtp = await storeJson.read((s) => s.smtp).once()
+    if (smtp?.selection === 'system') {
+      smtp.value.customFrom = optionalText(smtp.value.customFrom)
+    } else if (smtp?.selection === 'custom') {
+      const credentials = smtp.value.provider.value
+      credentials.password = optionalText(credentials.password)
+    }
+    return { smtp: smtpPrefill(smtp) }
+  },
 
-  async ({ effects, input }) => storeJson.merge(effects, { smtp: input.smtp }),
+  async ({ effects, input }) => saveSmtp(effects, input.smtp),
 )
