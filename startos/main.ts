@@ -41,37 +41,37 @@ export const main = sdk.setupMain(async ({ effects }) => {
     { imageId: 'stirling' },
     sdk.Mounts.of()
       .mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: 'configs',
         mountpoint: '/configs',
         readonly: false,
       })
       .mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: 'tessdata',
         mountpoint: tessdataDir,
         readonly: false,
       })
       .mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: 'pipeline',
         mountpoint: '/pipeline',
         readonly: false,
       })
       .mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: 'logs',
         mountpoint: '/logs',
         readonly: false,
       })
       .mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: 'customFiles',
         mountpoint: '/customFiles',
         readonly: false,
       })
       .mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: 'storage',
         mountpoint: '/storage',
         readonly: false,
@@ -87,7 +87,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'stirling' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'main',
+      volume: sdk.volumes.main,
       subpath: 'tessdata',
       mountpoint: '/mnt/tessdata',
       readonly: false,
@@ -154,12 +154,11 @@ export const main = sdk.setupMain(async ({ effects }) => {
         // Probed with exec rather than runHealthScript: that helper logs the
         // command, its result and an Error on every failed poll, which buries a
         // Spring Boot cold start in its own log.
-        fn: async () => {
-          const { exitCode, stdout } = await subcontainer.exec([
-            'curl',
-            '-fsS',
-            `http://localhost:${uiPort}/api/v1/info/status`,
-          ])
+        fn: async (signal) => {
+          const { exitCode, stdout } = await subcontainer.exec(
+            ['curl', '-fsS', `http://localhost:${uiPort}/api/v1/info/status`],
+            { abort: signal },
+          )
           if (exitCode === 0 && stdout.toString().includes('"status":"UP"')) {
             return {
               result: 'success' as const,

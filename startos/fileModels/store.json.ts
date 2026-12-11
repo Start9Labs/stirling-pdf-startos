@@ -1,4 +1,10 @@
-import { FileHelper, smtpShape, z } from '@start9labs/start-sdk'
+import {
+  FileHelper,
+  smtpShape,
+  type SmtpSelection,
+  type T,
+  z,
+} from '@start9labs/start-sdk'
 import { sdk } from '../sdk'
 
 const shape = z.looseObject({
@@ -12,3 +18,11 @@ export const storeJson = FileHelper.json(
   { base: sdk.volumes.main, subpath: 'startos/store.json' },
   shape,
 )
+
+/** Replaces the SMTP selection even before the admin password is set. */
+export function saveSmtp(effects: T.Effects, smtp: SmtpSelection) {
+  return storeJson.update(effects, (store) => ({
+    ...(store ?? shape.parse({})),
+    smtp,
+  }))
+}
