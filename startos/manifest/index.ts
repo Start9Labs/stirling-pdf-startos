@@ -15,7 +15,7 @@ export const manifest = setupManifest({
     stirling: {
       source: {
         dockerBuild: {
-          buildArgs: { IMAGE: 'stirlingtools/stirling-pdf:3.6.0' },
+          buildArgs: { IMAGE: 'stirlingtools/stirling-pdf:3.6.1' },
         },
       },
       arch: ['x86_64', 'aarch64'],
